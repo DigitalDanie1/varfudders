@@ -89,7 +89,7 @@ h1 span {
 .filters button:hover, .filters button.active { background: var(--acid); color: var(--ink); }
 .sortbar {
   display: grid;
-  grid-template-columns: 1fr auto 1fr;
+  grid-template-columns: minmax(260px, 1.4fr) auto auto;
   align-items: center;
   gap: 18px;
   padding: 16px 0;
@@ -97,6 +97,69 @@ h1 span {
   color: #8e8e85;
   font: 700 10px var(--font-geist-mono), monospace;
   letter-spacing: .08em;
+}
+.search-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+.search-control label {
+  white-space: nowrap;
+}
+.search-field {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  max-width: 440px;
+  display: flex;
+  align-items: center;
+}
+.search-field input {
+  width: 100%;
+  border: 1px solid #62625a;
+  border-radius: 0;
+  padding: 11px 68px 10px 13px;
+  background: #050505;
+  color: var(--paper);
+  font: 700 12px var(--font-geist-mono), monospace;
+  letter-spacing: .02em;
+  outline: none;
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.search-field input::placeholder {
+  color: #77776e;
+  font-weight: 500;
+}
+.search-field input:focus {
+  border-color: var(--acid);
+  box-shadow: 0 0 0 1px var(--acid);
+}
+.search-field input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.search-clear {
+  position: absolute;
+  right: 8px;
+  border: 1px solid #494942;
+  background: #141412;
+  color: #aaa9a0;
+  padding: 4px 8px;
+  font: 800 10px var(--font-geist-mono), monospace;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.search-clear:hover {
+  background: var(--acid);
+  border-color: var(--acid);
+  color: var(--ink);
+}
+.search-clear[hidden] { display: none; }
+.sort-control {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
 }
 .sortbar select {
   min-width: 190px;
@@ -108,7 +171,36 @@ h1 span {
   font: 800 11px var(--font-geist-mono), monospace;
   cursor: pointer;
 }
-.sortbar strong { justify-self: end; color: var(--paper); }
+.sortbar strong { justify-self: end; color: var(--paper); white-space: nowrap; }
+.empty-state {
+  margin-top: 28px;
+  padding: 56px 28px;
+  border: 1px dashed #494942;
+  background: #080807;
+  text-align: center;
+  font-family: var(--font-geist-mono), monospace;
+}
+.empty-state[hidden] { display: none; }
+.empty-state p {
+  margin: 0 0 18px;
+  color: #aaa9a0;
+  font-size: 13px;
+  letter-spacing: .04em;
+}
+.empty-state strong { color: var(--paper); }
+.empty-state button {
+  border: 1px solid var(--acid);
+  background: var(--acid);
+  color: var(--ink);
+  padding: 10px 18px;
+  font: 800 11px var(--font-geist-mono), monospace;
+  letter-spacing: .08em;
+  cursor: pointer;
+}
+.empty-state button:hover {
+  background: var(--paper);
+  border-color: var(--paper);
+}
 .tweet-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -187,6 +279,12 @@ blockquote { margin: 30px 0; max-width: 820px; font-size: clamp(28px, 3.5vw, 54p
 footer { margin-top: 60px; min-height: 180px; padding: 40px 3vw; background: var(--acid); display: flex; justify-content: space-between; align-items: center; font: 800 11px var(--font-geist-mono), monospace; }
 footer p { font: 900 clamp(20px, 3vw, 42px) Arial, sans-serif; letter-spacing: -.05em; }
 
+@media (max-width: 980px) {
+  .sortbar { grid-template-columns: auto 1fr; gap: 14px 18px; }
+  .search-control { grid-column: 1 / -1; }
+  .search-field { max-width: none; }
+}
+
 @media (max-width: 760px) {
   .topbar { grid-template-columns: 1fr auto; }
   nav { display: none; }
@@ -197,9 +295,12 @@ footer p { font: 900 clamp(20px, 3vw, 42px) Arial, sans-serif; letter-spacing: -
   .section-head { align-items: start; flex-direction: column; gap: 26px; }
   .filters { overflow-x: auto; }
   .filters button { padding-inline: 22px; }
-  .sortbar { grid-template-columns: 1fr auto; }
-  .sortbar > span { display: none; }
+  .sortbar { grid-template-columns: 1fr; gap: 12px; }
+  .search-control { flex-direction: column; align-items: stretch; gap: 6px; }
+  .search-field { max-width: none; }
+  .sort-control { justify-content: space-between; }
   .sortbar select { min-width: 165px; }
+  .sortbar strong { justify-self: start; }
   .tweet-grid { grid-template-columns: 1fr; }
   .tweet-card { min-height: 300px; }
   .record { grid-template-columns: 60px 1fr; }
@@ -216,10 +317,10 @@ footer p { font: 900 clamp(20px, 3vw, 42px) Arial, sans-serif; letter-spacing: -
   @keyframes reveal { from { opacity: 0; transform: translateY(12px); } }
 }
 
-.filters{flex-wrap:wrap}.tweet-card[hidden]{display:none}</style></head><body><main>
-<header class="topbar"><a class="brand" href="#top"><span class="brand-mark">!</span><span>VAR RECEIPTS</span></a><nav><a href="#archive">ARCHIVE</a><a href="#method">METHOD</a></nav><div class="edition">STATIC EVIDENCE EDITION</div></header>
+.filters{flex-wrap:wrap}.filters button[hidden]{display:none}.filters.is-searching button[data-display-name]::after{content:" · " attr(data-display-name);font-weight:500;opacity:.72}.filters.is-searching button.active[data-display-name]::after,.filters.is-searching button:hover[data-display-name]::after{opacity:.92}.tweet-card[hidden]{display:none}</style></head><body><main>
+<header class="topbar"><a class="brand" href="#top"><span class="brand-mark">!</span><span>VAR RECEIPTS</span></a><nav><a href="#archive">ARCHIVE</a><a href="#author-search" id="nav-search">SEARCH</a><a href="#method">METHOD</a></nav><div class="edition">STATIC EVIDENCE EDITION</div></header>
 <section class="hero" id="top"><div class="eyebrow"><span></span> THE INTERNET REMEMBERS</div><h1>They said it.<br><span>We saved it.</span><br>Time will tell.</h1><div class="hero-bottom"><p>Variational claims from 174 public accounts.<br>Archived now. Scored when the outcome arrives.</p><a href="#archive" class="scroll">VIEW RECEIPTS <b>↓</b></a></div><div class="ticker"><span>174 ACCOUNTS</span><i>→</i><span>311 RECEIPTS</span><i>→</i><span>OUTCOME PENDING</span></div></section>
-<section class="archive" id="archive"><div class="section-head"><div><span class="index">01 / ARCHIVE</span><h2>The receipts</h2></div><p>Open the original post or view its archived screenshot, capture timestamp and SHA-256 hash where available.</p></div><div class="sortbar"><label>Sort receipts <select id="receipt-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="account-asc">Account A–Z</option><option value="account-desc">Account Z–A</option></select></label></div><div class="filters" role="group" aria-label="Filter by account"><button class="active" aria-pressed="true" data-filter="ALL">ALL</button><button class="" aria-pressed="false" data-filter="@0x_tobyy">@0x_tobyy</button><button class="" aria-pressed="false" data-filter="@0xMasterPo">@0xMasterPo</button><button class="" aria-pressed="false" data-filter="@joke_is_here">@joke_is_here</button><button class="" aria-pressed="false" data-filter="@Oxxyy13">@Oxxyy13</button><button class="" aria-pressed="false" data-filter="@Cbb0fe">@Cbb0fe</button><button class="" aria-pressed="false" data-filter="@papipnl">@papipnl</button><button class="" aria-pressed="false" data-filter="@koolkrypto223">@koolkrypto223</button><button class="" aria-pressed="false" data-filter="@RealAZKicks">@RealAZKicks</button><button class="" aria-pressed="false" data-filter="@zextu">@zextu</button><button class="" aria-pressed="false" data-filter="@lukecannon727">@lukecannon727</button><button class="" aria-pressed="false" data-filter="@chipcr">@chipcr</button><button class="" aria-pressed="false" data-filter="@nik0x78">@nik0x78</button><button class="" aria-pressed="false" data-filter="@0xSuoming">@0xSuoming</button><button class="" aria-pressed="false" data-filter="@liberttarian">@liberttarian</button><button class="" aria-pressed="false" data-filter="@willowsphere69">@willowsphere69</button><button class="" aria-pressed="false" data-filter="@AVaderDegen">@AVaderDegen</button><button class="" aria-pressed="false" data-filter="@testovsky_eth">@testovsky_eth</button><button class="" aria-pressed="false" data-filter="@Evan_ss6">@Evan_ss6</button><button class="" aria-pressed="false" data-filter="@hfktrenches">@hfktrenches</button><button class="" aria-pressed="false" data-filter="@0xcounter">@0xcounter</button><button class="" aria-pressed="false" data-filter="@BittexXBT">@BittexXBT</button><button class="" aria-pressed="false" data-filter="@Sakrexer">@Sakrexer</button><button class="" aria-pressed="false" data-filter="@zou_yunhan">@zou_yunhan</button><button class="" aria-pressed="false" data-filter="@rambo_xbt">@rambo_xbt</button><button class="" aria-pressed="false" data-filter="@notputsandcalls">@notputsandcalls</button><button class="" aria-pressed="false" data-filter="@plsassumeform">@plsassumeform</button><button class="" aria-pressed="false" data-filter="@0xbeiu">@0xbeiu</button><button class="" aria-pressed="false" data-filter="@voidHL">@voidHL</button><button class="" aria-pressed="false" data-filter="@0xpostrich">@0xpostrich</button><button class="" aria-pressed="false" data-filter="@pondermint">@pondermint</button><button class="" aria-pressed="false" data-filter="@Kanakitahk">@Kanakitahk</button><button class="" aria-pressed="false" data-filter="@jimdson">@jimdson</button><button class="" aria-pressed="false" data-filter="@ShortTheShort">@ShortTheShort</button><button class="" aria-pressed="false" data-filter="@ethics3606">@ethics3606</button><button class="" aria-pressed="false" data-filter="@vesper0x">@vesper0x</button><button class="" aria-pressed="false" data-filter="@Armv7lFx">@Armv7lFx</button><button class="" aria-pressed="false" data-filter="@shaundadevens">@shaundadevens</button><button class="" aria-pressed="false" data-filter="@belafeid_">@belafeid_</button><button class="" aria-pressed="false" data-filter="@T0nyCrypt0">@T0nyCrypt0</button><button class="" aria-pressed="false" data-filter="@alex_hunter20">@alex_hunter20</button><button class="" aria-pressed="false" data-filter="@OG_Branxi">@OG_Branxi</button><button class="" aria-pressed="false" data-filter="@DeFiVoyager_X">@DeFiVoyager_X</button><button class="" aria-pressed="false" data-filter="@0xGUNx">@0xGUNx</button><button class="" aria-pressed="false" data-filter="@Asad30391661">@Asad30391661</button><button class="" aria-pressed="false" data-filter="@DidiTrading">@DidiTrading</button><button class="" aria-pressed="false" data-filter="@milly_rock7">@milly_rock7</button><button class="" aria-pressed="false" data-filter="@TMtheOG">@TMtheOG</button><button class="" aria-pressed="false" data-filter="@miles_thegr8">@miles_thegr8</button><button class="" aria-pressed="false" data-filter="@crypto_condom">@crypto_condom</button><button class="" aria-pressed="false" data-filter="@intern_cc">@intern_cc</button><button class="" aria-pressed="false" data-filter="@ericonomic">@ericonomic</button><button class="" aria-pressed="false" data-filter="@0xNapalm">@0xNapalm</button><button class="" aria-pressed="false" data-filter="@i_am_vickyd">@i_am_vickyd</button><button class="" aria-pressed="false" data-filter="@lohith0001">@lohith0001</button><button class="" aria-pressed="false" data-filter="@Beliukh_">@Beliukh_</button><button class="" aria-pressed="false" data-filter="@petitfilo">@petitfilo</button><button class="" aria-pressed="false" data-filter="@0xbigmikey">@0xbigmikey</button><button class="" aria-pressed="false" data-filter="@elcryptoenjoyer">@elcryptoenjoyer</button><button class="" aria-pressed="false" data-filter="@Brokx_is_back">@Brokx_is_back</button><button class="" aria-pressed="false" data-filter="@ethanrkho">@ethanrkho</button><button class="" aria-pressed="false" data-filter="@t1mmaxx">@t1mmaxx</button><button class="" aria-pressed="false" data-filter="@basche42">@basche42</button><button class="" aria-pressed="false" data-filter="@0xSugatoshi">@0xSugatoshi</button><button class="" aria-pressed="false" data-filter="@TheSlurper_">@TheSlurper_</button><button class="" aria-pressed="false" data-filter="@Mennodeg">@Mennodeg</button><button class="" aria-pressed="false" data-filter="@Crypt0Panda">@Crypt0Panda</button><button class="" aria-pressed="false" data-filter="@nav91873633">@nav91873633</button><button class="" aria-pressed="false" data-filter="@_OH_71">@_OH_71</button><button class="" aria-pressed="false" data-filter="@ruggedpikachu">@ruggedpikachu</button><button class="" aria-pressed="false" data-filter="@0xDonOmar">@0xDonOmar</button><button class="" aria-pressed="false" data-filter="@juic3r_r">@juic3r_r</button><button class="" aria-pressed="false" data-filter="@kulipost">@kulipost</button><button class="" aria-pressed="false" data-filter="@TendermintTimmy">@TendermintTimmy</button><button class="" aria-pressed="false" data-filter="@0xBarrry">@0xBarrry</button><button class="" aria-pressed="false" data-filter="@danjasdj">@danjasdj</button><button class="" aria-pressed="false" data-filter="@pavlikdoteth">@pavlikdoteth</button><button class="" aria-pressed="false" data-filter="@Last161eth">@Last161eth</button><button class="" aria-pressed="false" data-filter="@Pvnz_GEM">@Pvnz_GEM</button><button class="" aria-pressed="false" data-filter="@zktalent">@zktalent</button><button class="" aria-pressed="false" data-filter="@PasqualeS18157">@PasqualeS18157</button><button class="" aria-pressed="false" data-filter="@Ryuzaki_SEI">@Ryuzaki_SEI</button><button class="" aria-pressed="false" data-filter="@2ynch">@2ynch</button><button class="" aria-pressed="false" data-filter="@louisdives">@louisdives</button><button class="" aria-pressed="false" data-filter="@Eugene_Bulltime">@Eugene_Bulltime</button><button class="" aria-pressed="false" data-filter="@Not_A_De_Gen">@Not_A_De_Gen</button><button class="" aria-pressed="false" data-filter="@FastLife">@FastLife</button><button class="" aria-pressed="false" data-filter="@wasabu0x">@wasabu0x</button><button class="" aria-pressed="false" data-filter="@MennoovVv">@MennoovVv</button><button class="" aria-pressed="false" data-filter="@Nikolay65666559">@Nikolay65666559</button><button class="" aria-pressed="false" data-filter="@Yoliu_">@Yoliu_</button><button class="" aria-pressed="false" data-filter="@VictorTopDefiG">@VictorTopDefiG</button><button class="" aria-pressed="false" data-filter="@Icy_9999">@Icy_9999</button><button class="" aria-pressed="false" data-filter="@kuna_ki44241">@kuna_ki44241</button><button class="" aria-pressed="false" data-filter="@PatrickLew36427">@PatrickLew36427</button><button class="" aria-pressed="false" data-filter="@BenjaminHe88544">@BenjaminHe88544</button><button class="" aria-pressed="false" data-filter="@0xpibs">@0xpibs</button><button class="" aria-pressed="false" data-filter="@JoestarCrypto">@JoestarCrypto</button><button class="" aria-pressed="false" data-filter="@playrisk">@playrisk</button><button class="" aria-pressed="false" data-filter="@corgil">@corgil</button><button class="" aria-pressed="false" data-filter="@PowerPasheur">@PowerPasheur</button><button class="" aria-pressed="false" data-filter="@0xbidibidibum">@0xbidibidibum</button><button class="" aria-pressed="false" data-filter="@variational_lvs">@variational_lvs</button><button class="" aria-pressed="false" data-filter="@mishraritz">@mishraritz</button><button class="" aria-pressed="false" data-filter="@WuppertFutures">@WuppertFutures</button><button class="" aria-pressed="false" data-filter="@ItsMarcosDiaz">@ItsMarcosDiaz</button><button class="" aria-pressed="false" data-filter="@ThinkingUSD">@ThinkingUSD</button><button class="" aria-pressed="false" data-filter="@ibuyshite">@ibuyshite</button><button class="" aria-pressed="false" data-filter="@edward_yu_var">@edward_yu_var</button><button class="" aria-pressed="false" data-filter="@miketwinks">@miketwinks</button><button class="" aria-pressed="false" data-filter="@Kusamapolkadot">@Kusamapolkadot</button><button class="" aria-pressed="false" data-filter="@yourQuantGuy">@yourQuantGuy</button><button class="" aria-pressed="false" data-filter="@RJtradescrypto">@RJtradescrypto</button><button class="" aria-pressed="false" data-filter="@ABlastforever">@ABlastforever</button><button class="" aria-pressed="false" data-filter="@yieldyumi">@yieldyumi</button><button class="" aria-pressed="false" data-filter="@muarmemuar">@muarmemuar</button><button class="" aria-pressed="false" data-filter="@jcgabesol">@jcgabesol</button><button class="" aria-pressed="false" data-filter="@TomCryptoDefi">@TomCryptoDefi</button><button class="" aria-pressed="false" data-filter="@thesaint_">@thesaint_</button><button class="" aria-pressed="false" data-filter="@tulipking">@tulipking</button><button class="" aria-pressed="false" data-filter="@0xBold">@0xBold</button><button class="" aria-pressed="false" data-filter="@VikingXBT">@VikingXBT</button><button class="" aria-pressed="false" data-filter="@IgorsLat">@IgorsLat</button><button class="" aria-pressed="false" data-filter="@BLADEEBOYPISS">@BLADEEBOYPISS</button><button class="" aria-pressed="false" data-filter="@dorong_x">@dorong_x</button><button class="" aria-pressed="false" data-filter="@AlucardTrades">@AlucardTrades</button><button class="" aria-pressed="false" data-filter="@0xLoris">@0xLoris</button><button class="" aria-pressed="false" data-filter="@Axel_bitblaze69">@Axel_bitblaze69</button><button class="" aria-pressed="false" data-filter="@DonDegenDefi">@DonDegenDefi</button><button class="" aria-pressed="false" data-filter="@0xPeter">@0xPeter</button><button class="" aria-pressed="false" data-filter="@Reignots">@Reignots</button><button class="" aria-pressed="false" data-filter="@art3xin">@art3xin</button><button class="" aria-pressed="false" data-filter="@x_oszi">@x_oszi</button><button class="" aria-pressed="false" data-filter="@trippan0">@trippan0</button><button class="" aria-pressed="false" data-filter="@danielbkck">@danielbkck</button><button class="" aria-pressed="false" data-filter="@permacope">@permacope</button><button class="" aria-pressed="false" data-filter="@hyperbulla">@hyperbulla</button><button class="" aria-pressed="false" data-filter="@kaosxbt">@kaosxbt</button><button class="" aria-pressed="false" data-filter="@0x_Davide">@0x_Davide</button><button class="" aria-pressed="false" data-filter="@CookerFlips">@CookerFlips</button><button class="" aria-pressed="false" data-filter="@irrhashional">@irrhashional</button><button class="" aria-pressed="false" data-filter="@0xVega">@0xVega</button><button class="" aria-pressed="false" data-filter="@0xPaulThomas">@0xPaulThomas</button><button class="" aria-pressed="false" data-filter="@TRDBYD">@TRDBYD</button><button class="" aria-pressed="false" data-filter="@Sultan313z">@Sultan313z</button><button class="" aria-pressed="false" data-filter="@Havochl_">@Havochl_</button><button class="" aria-pressed="false" data-filter="@Absoluto92">@Absoluto92</button><button class="" aria-pressed="false" data-filter="@y98765432112345">@y98765432112345</button><button class="" aria-pressed="false" data-filter="@Barthazian">@Barthazian</button><button class="" aria-pressed="false" data-filter="@sheriff_hl">@sheriff_hl</button><button class="" aria-pressed="false" data-filter="@skkhatkar8">@skkhatkar8</button><button class="" aria-pressed="false" data-filter="@cryptoo_tor">@cryptoo_tor</button><button class="" aria-pressed="false" data-filter="@UST_mean">@UST_mean</button><button class="" aria-pressed="false" data-filter="@ScottPh77711570">@ScottPh77711570</button><button class="" aria-pressed="false" data-filter="@23Wiktor">@23Wiktor</button><button class="" aria-pressed="false" data-filter="@veilGazer">@veilGazer</button><button class="" aria-pressed="false" data-filter="@Mercenaryhl">@Mercenaryhl</button><button class="" aria-pressed="false" data-filter="@dTrypt">@dTrypt</button><button class="" aria-pressed="false" data-filter="@max777">@max777</button><button class="" aria-pressed="false" data-filter="@0xTDG">@0xTDG</button><button class="" aria-pressed="false" data-filter="@0xroshii">@0xroshii</button><button class="" aria-pressed="false" data-filter="@PovertyXBT3">@PovertyXBT3</button><button class="" aria-pressed="false" data-filter="@pasheur">@pasheur</button><button class="" aria-pressed="false" data-filter="@Magicianafk">@Magicianafk</button><button class="" aria-pressed="false" data-filter="@PratikSharma95">@PratikSharma95</button></div><div class="tweet-grid"><article class="tweet-card" data-author="@0x_tobyy" data-date="1784649600000">
+<section class="archive" id="archive"><div class="section-head"><div><span class="index">01 / ARCHIVE</span><h2>The receipts</h2></div><p>Open the original post or view its archived screenshot, capture timestamp and SHA-256 hash where available.</p></div><div class="sortbar"><div class="search-control"><label for="author-search">Search name</label><div class="search-field"><input id="author-search" type="search" placeholder="Name or @handle..." autocomplete="off" spellcheck="false" aria-label="Search by account name or handle"><button type="button" id="author-search-clear" class="search-clear" aria-label="Clear search" hidden>CLEAR</button></div></div><label class="sort-control">Sort receipts <select id="receipt-sort"><option value="newest">Newest first</option><option value="oldest">Oldest first</option><option value="account-asc">Account A–Z</option><option value="account-desc">Account Z–A</option></select></label><strong id="receipt-count" aria-live="polite">311 RECEIPTS · 174 ACCOUNTS</strong></div><div class="filters" role="group" aria-label="Filter by account"><button class="active" aria-pressed="true" data-filter="ALL">ALL</button><button class="" aria-pressed="false" data-filter="@0x_tobyy">@0x_tobyy</button><button class="" aria-pressed="false" data-filter="@0xMasterPo">@0xMasterPo</button><button class="" aria-pressed="false" data-filter="@joke_is_here">@joke_is_here</button><button class="" aria-pressed="false" data-filter="@Oxxyy13">@Oxxyy13</button><button class="" aria-pressed="false" data-filter="@Cbb0fe">@Cbb0fe</button><button class="" aria-pressed="false" data-filter="@papipnl">@papipnl</button><button class="" aria-pressed="false" data-filter="@koolkrypto223">@koolkrypto223</button><button class="" aria-pressed="false" data-filter="@RealAZKicks">@RealAZKicks</button><button class="" aria-pressed="false" data-filter="@zextu">@zextu</button><button class="" aria-pressed="false" data-filter="@lukecannon727">@lukecannon727</button><button class="" aria-pressed="false" data-filter="@chipcr">@chipcr</button><button class="" aria-pressed="false" data-filter="@nik0x78">@nik0x78</button><button class="" aria-pressed="false" data-filter="@0xSuoming">@0xSuoming</button><button class="" aria-pressed="false" data-filter="@liberttarian">@liberttarian</button><button class="" aria-pressed="false" data-filter="@willowsphere69">@willowsphere69</button><button class="" aria-pressed="false" data-filter="@AVaderDegen">@AVaderDegen</button><button class="" aria-pressed="false" data-filter="@testovsky_eth">@testovsky_eth</button><button class="" aria-pressed="false" data-filter="@Evan_ss6">@Evan_ss6</button><button class="" aria-pressed="false" data-filter="@hfktrenches">@hfktrenches</button><button class="" aria-pressed="false" data-filter="@0xcounter">@0xcounter</button><button class="" aria-pressed="false" data-filter="@BittexXBT">@BittexXBT</button><button class="" aria-pressed="false" data-filter="@Sakrexer">@Sakrexer</button><button class="" aria-pressed="false" data-filter="@zou_yunhan">@zou_yunhan</button><button class="" aria-pressed="false" data-filter="@rambo_xbt">@rambo_xbt</button><button class="" aria-pressed="false" data-filter="@notputsandcalls">@notputsandcalls</button><button class="" aria-pressed="false" data-filter="@plsassumeform">@plsassumeform</button><button class="" aria-pressed="false" data-filter="@0xbeiu">@0xbeiu</button><button class="" aria-pressed="false" data-filter="@voidHL">@voidHL</button><button class="" aria-pressed="false" data-filter="@0xpostrich">@0xpostrich</button><button class="" aria-pressed="false" data-filter="@pondermint">@pondermint</button><button class="" aria-pressed="false" data-filter="@Kanakitahk">@Kanakitahk</button><button class="" aria-pressed="false" data-filter="@jimdson">@jimdson</button><button class="" aria-pressed="false" data-filter="@ShortTheShort">@ShortTheShort</button><button class="" aria-pressed="false" data-filter="@ethics3606">@ethics3606</button><button class="" aria-pressed="false" data-filter="@vesper0x">@vesper0x</button><button class="" aria-pressed="false" data-filter="@Armv7lFx">@Armv7lFx</button><button class="" aria-pressed="false" data-filter="@shaundadevens">@shaundadevens</button><button class="" aria-pressed="false" data-filter="@belafeid_">@belafeid_</button><button class="" aria-pressed="false" data-filter="@T0nyCrypt0">@T0nyCrypt0</button><button class="" aria-pressed="false" data-filter="@alex_hunter20">@alex_hunter20</button><button class="" aria-pressed="false" data-filter="@OG_Branxi">@OG_Branxi</button><button class="" aria-pressed="false" data-filter="@DeFiVoyager_X">@DeFiVoyager_X</button><button class="" aria-pressed="false" data-filter="@0xGUNx">@0xGUNx</button><button class="" aria-pressed="false" data-filter="@Asad30391661">@Asad30391661</button><button class="" aria-pressed="false" data-filter="@DidiTrading">@DidiTrading</button><button class="" aria-pressed="false" data-filter="@milly_rock7">@milly_rock7</button><button class="" aria-pressed="false" data-filter="@TMtheOG">@TMtheOG</button><button class="" aria-pressed="false" data-filter="@miles_thegr8">@miles_thegr8</button><button class="" aria-pressed="false" data-filter="@crypto_condom">@crypto_condom</button><button class="" aria-pressed="false" data-filter="@intern_cc">@intern_cc</button><button class="" aria-pressed="false" data-filter="@ericonomic">@ericonomic</button><button class="" aria-pressed="false" data-filter="@0xNapalm">@0xNapalm</button><button class="" aria-pressed="false" data-filter="@i_am_vickyd">@i_am_vickyd</button><button class="" aria-pressed="false" data-filter="@lohith0001">@lohith0001</button><button class="" aria-pressed="false" data-filter="@Beliukh_">@Beliukh_</button><button class="" aria-pressed="false" data-filter="@petitfilo">@petitfilo</button><button class="" aria-pressed="false" data-filter="@0xbigmikey">@0xbigmikey</button><button class="" aria-pressed="false" data-filter="@elcryptoenjoyer">@elcryptoenjoyer</button><button class="" aria-pressed="false" data-filter="@Brokx_is_back">@Brokx_is_back</button><button class="" aria-pressed="false" data-filter="@ethanrkho">@ethanrkho</button><button class="" aria-pressed="false" data-filter="@t1mmaxx">@t1mmaxx</button><button class="" aria-pressed="false" data-filter="@basche42">@basche42</button><button class="" aria-pressed="false" data-filter="@0xSugatoshi">@0xSugatoshi</button><button class="" aria-pressed="false" data-filter="@TheSlurper_">@TheSlurper_</button><button class="" aria-pressed="false" data-filter="@Mennodeg">@Mennodeg</button><button class="" aria-pressed="false" data-filter="@Crypt0Panda">@Crypt0Panda</button><button class="" aria-pressed="false" data-filter="@nav91873633">@nav91873633</button><button class="" aria-pressed="false" data-filter="@_OH_71">@_OH_71</button><button class="" aria-pressed="false" data-filter="@ruggedpikachu">@ruggedpikachu</button><button class="" aria-pressed="false" data-filter="@0xDonOmar">@0xDonOmar</button><button class="" aria-pressed="false" data-filter="@juic3r_r">@juic3r_r</button><button class="" aria-pressed="false" data-filter="@kulipost">@kulipost</button><button class="" aria-pressed="false" data-filter="@TendermintTimmy">@TendermintTimmy</button><button class="" aria-pressed="false" data-filter="@0xBarrry">@0xBarrry</button><button class="" aria-pressed="false" data-filter="@danjasdj">@danjasdj</button><button class="" aria-pressed="false" data-filter="@pavlikdoteth">@pavlikdoteth</button><button class="" aria-pressed="false" data-filter="@Last161eth">@Last161eth</button><button class="" aria-pressed="false" data-filter="@Pvnz_GEM">@Pvnz_GEM</button><button class="" aria-pressed="false" data-filter="@zktalent">@zktalent</button><button class="" aria-pressed="false" data-filter="@PasqualeS18157">@PasqualeS18157</button><button class="" aria-pressed="false" data-filter="@Ryuzaki_SEI">@Ryuzaki_SEI</button><button class="" aria-pressed="false" data-filter="@2ynch">@2ynch</button><button class="" aria-pressed="false" data-filter="@louisdives">@louisdives</button><button class="" aria-pressed="false" data-filter="@Eugene_Bulltime">@Eugene_Bulltime</button><button class="" aria-pressed="false" data-filter="@Not_A_De_Gen">@Not_A_De_Gen</button><button class="" aria-pressed="false" data-filter="@FastLife">@FastLife</button><button class="" aria-pressed="false" data-filter="@wasabu0x">@wasabu0x</button><button class="" aria-pressed="false" data-filter="@MennoovVv">@MennoovVv</button><button class="" aria-pressed="false" data-filter="@Nikolay65666559">@Nikolay65666559</button><button class="" aria-pressed="false" data-filter="@Yoliu_">@Yoliu_</button><button class="" aria-pressed="false" data-filter="@VictorTopDefiG">@VictorTopDefiG</button><button class="" aria-pressed="false" data-filter="@Icy_9999">@Icy_9999</button><button class="" aria-pressed="false" data-filter="@kuna_ki44241">@kuna_ki44241</button><button class="" aria-pressed="false" data-filter="@PatrickLew36427">@PatrickLew36427</button><button class="" aria-pressed="false" data-filter="@BenjaminHe88544">@BenjaminHe88544</button><button class="" aria-pressed="false" data-filter="@0xpibs">@0xpibs</button><button class="" aria-pressed="false" data-filter="@JoestarCrypto">@JoestarCrypto</button><button class="" aria-pressed="false" data-filter="@playrisk">@playrisk</button><button class="" aria-pressed="false" data-filter="@corgil">@corgil</button><button class="" aria-pressed="false" data-filter="@PowerPasheur">@PowerPasheur</button><button class="" aria-pressed="false" data-filter="@0xbidibidibum">@0xbidibidibum</button><button class="" aria-pressed="false" data-filter="@variational_lvs">@variational_lvs</button><button class="" aria-pressed="false" data-filter="@mishraritz">@mishraritz</button><button class="" aria-pressed="false" data-filter="@WuppertFutures">@WuppertFutures</button><button class="" aria-pressed="false" data-filter="@ItsMarcosDiaz">@ItsMarcosDiaz</button><button class="" aria-pressed="false" data-filter="@ThinkingUSD">@ThinkingUSD</button><button class="" aria-pressed="false" data-filter="@ibuyshite">@ibuyshite</button><button class="" aria-pressed="false" data-filter="@edward_yu_var">@edward_yu_var</button><button class="" aria-pressed="false" data-filter="@miketwinks">@miketwinks</button><button class="" aria-pressed="false" data-filter="@Kusamapolkadot">@Kusamapolkadot</button><button class="" aria-pressed="false" data-filter="@yourQuantGuy">@yourQuantGuy</button><button class="" aria-pressed="false" data-filter="@RJtradescrypto">@RJtradescrypto</button><button class="" aria-pressed="false" data-filter="@ABlastforever">@ABlastforever</button><button class="" aria-pressed="false" data-filter="@yieldyumi">@yieldyumi</button><button class="" aria-pressed="false" data-filter="@muarmemuar">@muarmemuar</button><button class="" aria-pressed="false" data-filter="@jcgabesol">@jcgabesol</button><button class="" aria-pressed="false" data-filter="@TomCryptoDefi">@TomCryptoDefi</button><button class="" aria-pressed="false" data-filter="@thesaint_">@thesaint_</button><button class="" aria-pressed="false" data-filter="@tulipking">@tulipking</button><button class="" aria-pressed="false" data-filter="@0xBold">@0xBold</button><button class="" aria-pressed="false" data-filter="@VikingXBT">@VikingXBT</button><button class="" aria-pressed="false" data-filter="@IgorsLat">@IgorsLat</button><button class="" aria-pressed="false" data-filter="@BLADEEBOYPISS">@BLADEEBOYPISS</button><button class="" aria-pressed="false" data-filter="@dorong_x">@dorong_x</button><button class="" aria-pressed="false" data-filter="@AlucardTrades">@AlucardTrades</button><button class="" aria-pressed="false" data-filter="@0xLoris">@0xLoris</button><button class="" aria-pressed="false" data-filter="@Axel_bitblaze69">@Axel_bitblaze69</button><button class="" aria-pressed="false" data-filter="@DonDegenDefi">@DonDegenDefi</button><button class="" aria-pressed="false" data-filter="@0xPeter">@0xPeter</button><button class="" aria-pressed="false" data-filter="@Reignots">@Reignots</button><button class="" aria-pressed="false" data-filter="@art3xin">@art3xin</button><button class="" aria-pressed="false" data-filter="@x_oszi">@x_oszi</button><button class="" aria-pressed="false" data-filter="@trippan0">@trippan0</button><button class="" aria-pressed="false" data-filter="@danielbkck">@danielbkck</button><button class="" aria-pressed="false" data-filter="@permacope">@permacope</button><button class="" aria-pressed="false" data-filter="@hyperbulla">@hyperbulla</button><button class="" aria-pressed="false" data-filter="@kaosxbt">@kaosxbt</button><button class="" aria-pressed="false" data-filter="@0x_Davide">@0x_Davide</button><button class="" aria-pressed="false" data-filter="@CookerFlips">@CookerFlips</button><button class="" aria-pressed="false" data-filter="@irrhashional">@irrhashional</button><button class="" aria-pressed="false" data-filter="@0xVega">@0xVega</button><button class="" aria-pressed="false" data-filter="@0xPaulThomas">@0xPaulThomas</button><button class="" aria-pressed="false" data-filter="@TRDBYD">@TRDBYD</button><button class="" aria-pressed="false" data-filter="@Sultan313z">@Sultan313z</button><button class="" aria-pressed="false" data-filter="@Havochl_">@Havochl_</button><button class="" aria-pressed="false" data-filter="@Absoluto92">@Absoluto92</button><button class="" aria-pressed="false" data-filter="@y98765432112345">@y98765432112345</button><button class="" aria-pressed="false" data-filter="@Barthazian">@Barthazian</button><button class="" aria-pressed="false" data-filter="@sheriff_hl">@sheriff_hl</button><button class="" aria-pressed="false" data-filter="@skkhatkar8">@skkhatkar8</button><button class="" aria-pressed="false" data-filter="@cryptoo_tor">@cryptoo_tor</button><button class="" aria-pressed="false" data-filter="@UST_mean">@UST_mean</button><button class="" aria-pressed="false" data-filter="@ScottPh77711570">@ScottPh77711570</button><button class="" aria-pressed="false" data-filter="@23Wiktor">@23Wiktor</button><button class="" aria-pressed="false" data-filter="@veilGazer">@veilGazer</button><button class="" aria-pressed="false" data-filter="@Mercenaryhl">@Mercenaryhl</button><button class="" aria-pressed="false" data-filter="@dTrypt">@dTrypt</button><button class="" aria-pressed="false" data-filter="@max777">@max777</button><button class="" aria-pressed="false" data-filter="@0xTDG">@0xTDG</button><button class="" aria-pressed="false" data-filter="@0xroshii">@0xroshii</button><button class="" aria-pressed="false" data-filter="@PovertyXBT3">@PovertyXBT3</button><button class="" aria-pressed="false" data-filter="@pasheur">@pasheur</button><button class="" aria-pressed="false" data-filter="@Magicianafk">@Magicianafk</button><button class="" aria-pressed="false" data-filter="@PratikSharma95">@PratikSharma95</button><button class="" aria-pressed="false" data-filter="@nahnah64">@nahnah64</button><button class="" aria-pressed="false" data-filter="@HYPEconomist">@HYPEconomist</button><button class="" aria-pressed="false" data-filter="@0xSisyphus">@0xSisyphus</button><button class="" aria-pressed="false" data-filter="@_tolks">@_tolks</button><button class="" aria-pressed="false" data-filter="@jords">@jords</button><button class="" aria-pressed="false" data-filter="@HYPEgrahamA">@HYPEgrahamA</button><button class="" aria-pressed="false" data-filter="@Henrik_on_HL">@Henrik_on_HL</button><button class="" aria-pressed="false" data-filter="@jeffreywiill">@jeffreywiill</button><button class="" aria-pressed="false" data-filter="@AgentChud">@AgentChud</button><button class="" aria-pressed="false" data-filter="@Faber8888">@Faber8888</button></div><div class="tweet-grid"><article class="tweet-card" data-author="@0x_tobyy" data-date="1784649600000">
     <div class="tweet-head"><div class="avatar">T</div><div class="identity"><strong>Tobi</strong><span>@0x_tobyy</span></div><div class="x-mark">𝕏</div></div>
     <p class="tweet-copy">Why y’ll overinflating it. Var not launching this high, you’d be lucky to get 30% of that.</p><div class="tweet-date">Jul 22, 2026</div>
     <div class="tweet-foot"><span class="case-no">CASE 001</span><span class="topic">TGE</span><span class="pending">PENDING</span></div>
@@ -2603,14 +2704,160 @@ You better not delay TGE, otherwise it’s over</p><div class="tweet-date">Nov 1
     <div class="tweet-foot"><span class="case-no">CASE 311</span><span class="topic">TOKENOMICS</span><span class="pending">PENDING</span></div>
     <a class="tweet-link" href="https://x.com/trippan0/status/2135527648592105959" target="_blank" rel="noreferrer">VIEW ORIGINAL ↗</a>
     <div class="capture-unavailable">LIVE CAPTURE UNAVAILABLE · TEXT RECOVERED FROM HISTORY</div>
-  </article></div></section>
+  </article></div><div class="empty-state" id="empty-state" hidden><p>No accounts or receipts match "<strong id="empty-query"></strong>".</p><button type="button" id="empty-reset">RESET SEARCH</button></div></section>
 <section class="method" id="method"><span class="index">02 / METHOD</span><div class="method-grid"><h2>Links survive<br>short memories.</h2><div class="rules"><div><b>01</b><p><strong>Archive the statement</strong><br>Author, timestamp, wording, URL and screenshot.</p></div><div><b>02</b><p><strong>Preserve integrity</strong><br>Each screenshot includes a SHA-256 digest.</p></div><div><b>03</b><p><strong>Wait for the outcome</strong><br>Pending is not false; results require verifiable evidence.</p></div></div></div><div class="notice">A HASH PROVES FILE INTEGRITY AFTER CAPTURE; IT DOES NOT BY ITSELF PROVE THE ORIGINAL POST'S AUTHENTICITY.</div></section>
 <footer><span>VAR RECEIPTS / 2026</span><p>Claims are free. Receipts are forever.</p><a href="#top">BACK TO TOP ↑</a></footer></main>
 <script>
 const grid = document.querySelector('.tweet-grid');
-const cards = Array.from(grid.children);
+const cards = Array.from(grid.querySelectorAll('.tweet-card'));
 const sortControl = document.querySelector('#receipt-sort');
-const filters = document.querySelectorAll('[data-filter]');
+const filterContainer = document.querySelector('.filters');
+const searchInput = document.querySelector('#author-search');
+const searchClear = document.querySelector('#author-search-clear');
+const receiptCount = document.querySelector('#receipt-count');
+const emptyState = document.querySelector('#empty-state');
+const emptyQuery = document.querySelector('#empty-query');
+const emptyReset = document.querySelector('#empty-reset');
+const navSearch = document.querySelector('#nav-search');
+const archiveSection = document.querySelector('#archive');
+
+function normalizeText(value) {
+  return String(value || '').normalize('NFKC').toLowerCase().trim();
+}
+
+const authorMeta = new Map();
+cards.forEach(card => {
+  const author = card.dataset.author || '';
+  const name = card.querySelector('.identity strong')?.textContent?.trim() || '';
+  if (!authorMeta.has(author)) {
+    const handleNorm = normalizeText(author);
+    const handleNoAt = handleNorm.replace(/^@+/, '');
+    authorMeta.set(author, {
+      handle: author,
+      handleNorm,
+      handleNoAt,
+      primaryName: name,
+      names: new Set(),
+      haystack: '',
+      compactHaystack: ''
+    });
+  }
+  const meta = authorMeta.get(author);
+  if (name) {
+    if (!meta.primaryName) meta.primaryName = name;
+    meta.names.add(name);
+  }
+});
+
+authorMeta.forEach(meta => {
+  const normalizedNames = Array.from(meta.names, normalizeText).filter(Boolean);
+  meta.haystack = [meta.handleNorm, meta.handleNoAt, ...normalizedNames].join(' ');
+  meta.compactHaystack = [
+    meta.handleNoAt,
+    ...normalizedNames.map(name => name.replace(/\s+/g, ''))
+  ].join(' ');
+});
+
+const existingFilters = new Set(
+  Array.from(filterContainer.querySelectorAll('[data-filter]'), btn => btn.dataset.filter)
+);
+authorMeta.forEach((meta, author) => {
+  if (!author || existingFilters.has(author)) return;
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.setAttribute('aria-pressed', 'false');
+  button.dataset.filter = author;
+  button.textContent = author;
+  filterContainer.appendChild(button);
+  existingFilters.add(author);
+});
+
+const filters = Array.from(filterContainer.querySelectorAll('[data-filter]'));
+filters.forEach(button => {
+  const author = button.dataset.filter;
+  if (author === 'ALL') return;
+  const meta = authorMeta.get(author);
+  if (!meta) return;
+  if (meta.primaryName) {
+    button.title = `${meta.primaryName} (${author})`;
+    if (normalizeText(meta.primaryName) !== meta.handleNoAt) {
+      button.dataset.displayName = meta.primaryName;
+    }
+  }
+});
+
+const totalCards = cards.length;
+const totalAuthors = authorMeta.size;
+let activeAuthor = 'ALL';
+
+function matchesAuthor(author, rawQuery) {
+  const q = normalizeText(rawQuery);
+  if (!q) return true;
+  const meta = authorMeta.get(author);
+  if (!meta) return normalizeText(author).includes(q);
+  if (q.startsWith('@')) {
+    const handleQuery = q.replace(/^@+/, '');
+    if (!handleQuery) return true;
+    return meta.handleNoAt.includes(handleQuery);
+  }
+  const tokens = q.split(/\s+/).filter(Boolean);
+  if (tokens.every(token => meta.haystack.includes(token))) return true;
+  if (tokens.length === 1 && meta.compactHaystack.includes(tokens[0])) return true;
+  return false;
+}
+
+function syncQueryParam(rawQuery) {
+  if (!location.protocol.startsWith('http')) return;
+  try {
+    const url = new URL(location.href);
+    const trimmed = rawQuery.trim();
+    if (trimmed) url.searchParams.set('q', trimmed);
+    else url.searchParams.delete('q');
+    history.replaceState(null, '', url);
+  } catch {}
+}
+
+function applyFilters(updateUrl = true) {
+  const rawQuery = searchInput.value;
+  const hasQuery = normalizeText(rawQuery).length > 0;
+  searchClear.hidden = !hasQuery;
+  filterContainer.classList.toggle('is-searching', hasQuery);
+
+  filters.forEach(button => {
+    const author = button.dataset.filter;
+    const isAll = author === 'ALL';
+    button.hidden = !isAll && !matchesAuthor(author, rawQuery);
+    const isActive = author === activeAuthor;
+    button.classList.toggle('active', isActive);
+    button.setAttribute('aria-pressed', String(isActive));
+  });
+
+  let visibleCards = 0;
+  const visibleAuthors = new Set();
+  cards.forEach(card => {
+    const author = card.dataset.author || '';
+    const visible = matchesAuthor(author, rawQuery) && (activeAuthor === 'ALL' || author === activeAuthor);
+    card.hidden = !visible;
+    if (visible) {
+      visibleCards += 1;
+      visibleAuthors.add(author);
+    }
+  });
+
+  if (!hasQuery && activeAuthor === 'ALL') {
+    receiptCount.textContent = `${totalCards} RECEIPTS · ${totalAuthors} ACCOUNTS`;
+  } else {
+    const acctLabel = visibleAuthors.size === 1 ? 'ACCOUNT' : 'ACCOUNTS';
+    receiptCount.textContent = `${visibleCards} / ${totalCards} RECEIPTS · ${visibleAuthors.size} ${acctLabel}`;
+  }
+
+  emptyState.hidden = visibleCards > 0;
+  if (visibleCards === 0) {
+    emptyQuery.textContent = rawQuery.trim() || activeAuthor;
+  }
+
+  if (updateUrl) syncQueryParam(rawQuery);
+}
 
 function sortCards() {
   const order = sortControl.value;
@@ -2624,15 +2871,59 @@ function sortCards() {
   grid.append(...cards);
 }
 
+function resetSearch() {
+  searchInput.value = '';
+  activeAuthor = 'ALL';
+  applyFilters();
+  searchInput.focus();
+}
+
 filters.forEach(button => button.addEventListener('click', () => {
-  filters.forEach(filter => {
-    filter.classList.toggle('active', filter === button);
-    filter.setAttribute('aria-pressed', String(filter === button));
-  });
-  cards.forEach(card => {
-    card.hidden = button.dataset.filter !== 'ALL' && card.dataset.author !== button.dataset.filter;
-  });
+  activeAuthor = button.dataset.filter;
+  applyFilters();
 }));
+
+searchInput.addEventListener('input', () => {
+  if (activeAuthor !== 'ALL') activeAuthor = 'ALL';
+  applyFilters();
+});
+
+searchInput.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && searchInput.value) {
+    event.preventDefault();
+    resetSearch();
+  }
+});
+
+searchClear.addEventListener('click', resetSearch);
+emptyReset.addEventListener('click', resetSearch);
+
+if (navSearch) {
+  navSearch.addEventListener('click', event => {
+    event.preventDefault();
+    archiveSection.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => searchInput.focus({ preventScroll: true }), 250);
+  });
+}
+
+document.addEventListener('keydown', event => {
+  if (event.key !== '/' || event.metaKey || event.ctrlKey || event.altKey) return;
+  const target = event.target;
+  if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA' || target.tagName === 'SELECT' || target.isContentEditable)) return;
+  event.preventDefault();
+  archiveSection.scrollIntoView({ behavior: 'smooth' });
+  searchInput.focus({ preventScroll: true });
+});
+
 sortControl.addEventListener('change', sortCards);
+
+const initialQuery = new URLSearchParams(location.search).get('q');
+if (initialQuery) {
+  searchInput.value = initialQuery;
+  if (!location.hash) {
+    archiveSection.scrollIntoView();
+  }
+}
 sortCards();
+applyFilters(false);
 </script></body></html>
